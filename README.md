@@ -25,8 +25,8 @@ Not implemented:
 ## Tech
 
 React Native 0.79, React 19 and TypeScript. No navigation library, state library or
-backend. The app is one component in `App.tsx` with two `useState` hooks and a
-`StyleSheet`. Dark mode uses `useColorScheme` and follows the system setting.
+backend. `App.tsx` holds the state in two `useState` hooks and renders the
+`Flashcard` and `NavButtons` components from `src/components/`. Dark mode uses `useColorScheme` and follows the system setting.
 
 Requires Node 18 or newer. iOS builds also require Ruby and CocoaPods, installed
 through the included Gemfile.
@@ -57,7 +57,8 @@ npm run ios
 ## Layout of the code
 
 ```
-App.tsx           the app: card, buttons, styles
+App.tsx           the app: state and screen layout
+src/components/   Flashcard (word, translation, toggle) and NavButtons
 src/data/words.ts the word list
 src/types.ts      the Card type
 index.js          registers App with React Native

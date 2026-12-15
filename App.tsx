@@ -3,12 +3,12 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   useColorScheme,
   StatusBar,
 } from 'react-native';
 import {words} from './src/data/words';
 import Flashcard from './src/components/Flashcard';
+import NavButtons from './src/components/NavButtons';
 
 function App(): React.JSX.Element {
   const isDarkMode = useColorScheme() === 'dark';
@@ -53,14 +53,7 @@ function App(): React.JSX.Element {
         isDarkMode={isDarkMode}
       />
 
-      <View style={styles.navButtons}>
-        <TouchableOpacity onPress={prevWord} style={styles.navButton}>
-          <Text style={styles.navText}>←</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={nextWord} style={styles.navButton}>
-          <Text style={styles.navText}>→</Text>
-        </TouchableOpacity>
-      </View>
+      <NavButtons onPrev={prevWord} onNext={nextWord} />
     </View>
   );
 }
@@ -70,17 +63,6 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: 'bold',
     marginBottom: 30,
-  },
-  navButtons: {
-    flexDirection: 'row',
-    gap: 20,
-  },
-  navButton: {
-    padding: 15,
-  },
-  navText: {
-    fontSize: 30,
-    color: '#4A90E2',
   },
 });
 
