@@ -156,6 +156,61 @@ describe('position in deck', () => {
   });
 });
 
+describe('shuffle', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test('shuffling starts from the first card of the new order', async () => {
+    // With random() always 0 the shuffle moves the first word to the end.
+    jest.spyOn(Math, 'random').mockReturnValue(0);
+    const {texts, press} = await renderApp();
+    press('→');
+    press('Sekoita');
+    expect(texts()).toContain(words[1].fi);
+    expect(texts()).toContain(`1 / ${words.length}`);
+    press('←');
+    expect(texts()).toContain(words[0].fi);
+  });
+
+  test('"Järjestä" returns to the normal order on the same word', async () => {
+    jest.spyOn(Math, 'random').mockReturnValue(0);
+    const {texts, press} = await renderApp();
+    press('Sekoita');
+    press('→');
+    press('Järjestä');
+    expect(texts()).toContain(words[2].fi);
+    expect(texts()).toContain(`3 / ${words.length}`);
+    expect(texts()).toContain('Sekoita');
+  });
+
+  test('shuffling keeps to the chosen category', async () => {
+    const animals = words
+      .filter(word => word.category === 'animals')
+      .map(word => word.fi);
+    const {texts, press} = await renderApp();
+    press('Eläimet');
+    press('Sekoita');
+    expect(texts()).toContain(`1 / ${animals.length}`);
+
+    const seen = new Set<string>();
+    for (let i = 0; i < animals.length; i++) {
+      const shown = texts().find(text => animals.includes(text));
+      expect(shown).toBeDefined();
+      seen.add(shown);
+      press('→');
+    }
+    expect(seen.size).toBe(animals.length);
+  });
+
+  test('changing category turns shuffle off', async () => {
+    const {texts, press} = await renderApp();
+    press('Sekoita');
+    press('Värit');
+    expect(texts()).toContain('Sekoita');
+  });
+});
+
 describe('known words', () => {
   test('marking a word as known applies only to that word', async () => {
     const {texts, press} = await renderApp();

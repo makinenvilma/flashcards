@@ -1,8 +1,16 @@
 import React, {useEffect, useMemo, useState} from 'react';
-import {View, Text, StyleSheet, useColorScheme, StatusBar} from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  useColorScheme,
+  StatusBar,
+} from 'react-native';
 import {wordsInCategory} from './src/data/words';
 import {categories} from './src/data/categories';
-import type {CategoryId} from './src/types';
+import type {Card, CategoryId} from './src/types';
+import {shuffle} from './src/utils/shuffle';
 import CategoryPicker from './src/components/CategoryPicker';
 import {loadKnown, loadProgress, saveKnown, saveProgress} from './src/storage';
 import Flashcard from './src/components/Flashcard';
@@ -16,7 +24,11 @@ function App(): React.JSX.Element {
   const [loaded, setLoaded] = useState(false);
   const [known, setKnown] = useState<string[]>([]);
 
-  const deck = useMemo(() => wordsInCategory(category), [category]);
+  // A shuffled copy of the category's words, or null for the normal order.
+  const [shuffledDeck, setShuffledDeck] = useState<Card[] | null>(null);
+
+  const orderedDeck = useMemo(() => wordsInCategory(category), [category]);
+  const deck = shuffledDeck ?? orderedDeck;
 
   const backgroundColor = isDarkMode ? '#111' : '#fff';
 
@@ -77,8 +89,21 @@ function App(): React.JSX.Element {
     );
   };
 
+  const toggleShuffle = () => {
+    setShowTranslation(false);
+    if (shuffledDeck === null) {
+      setShuffledDeck(shuffle(orderedDeck));
+      setIndex(0);
+    } else {
+      // Back to the normal order, staying on the same word.
+      setShuffledDeck(null);
+      setIndex(Math.max(orderedDeck.indexOf(currentWord), 0));
+    }
+  };
+
   const selectCategory = (next: CategoryId | null) => {
     setCategory(next);
+    setShuffledDeck(null);
     setIndex(0);
     setShowTranslation(false);
   };
@@ -112,6 +137,12 @@ function App(): React.JSX.Element {
       <NavButtons onPrev={prevWord} onNext={nextWord} />
 
       <Text style={styles.position}>{`${index + 1} / ${deck.length}`}</Text>
+
+      <TouchableOpacity onPress={toggleShuffle} style={styles.shuffleButton}>
+        <Text style={styles.shuffleText}>
+          {shuffledDeck === null ? 'Sekoita' : 'Järjestä'}
+        </Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -132,6 +163,14 @@ const styles = StyleSheet.create({
     marginTop: 10,
     fontSize: 16,
     color: '#888',
+  },
+  shuffleButton: {
+    marginTop: 16,
+    padding: 8,
+  },
+  shuffleText: {
+    fontSize: 16,
+    color: '#4A90E2',
   },
 });
 

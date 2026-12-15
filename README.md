@@ -16,13 +16,13 @@ Implemented:
 - Position in the deck under the arrows, e.g. "3 / 11"
 - Remembers the category and card between launches (AsyncStorage)
 - Button to mark a word as known, saved between launches
+- Shuffle button for the current category (the order is not saved)
 - Follows the system light or dark mode
 
 Not implemented:
 
 - Words are hardcoded in `src/data/words.ts` (52 words)
 - Adding custom cards
-- Shuffle
 
 ## Tech
 
@@ -76,6 +76,7 @@ src/data/words.ts       the word list
 src/data/categories.ts  the categories
 src/types.ts            the Card and Category types
 src/storage.ts          saving and loading progress with AsyncStorage
+src/utils/shuffle.ts    Fisher–Yates shuffle
 index.js                registers App with React Native
 app.json                app name and display name (Flashcards)
 __tests__/              tests for App, Flashcard and the word data
