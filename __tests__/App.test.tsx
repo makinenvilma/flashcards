@@ -6,6 +6,7 @@ import React from 'react';
 import {Text, TouchableOpacity} from 'react-native';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
+import {words} from '../src/data/words';
 
 function renderApp() {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
@@ -55,4 +56,34 @@ test('toggles the translation on and off', () => {
   press('Piilota käännös');
   expect(texts()).not.toContain('apple');
   expect(texts()).toContain('Näytä käännös');
+});
+
+describe('navigation', () => {
+  test('next arrow moves to the next word', () => {
+    const {texts, press} = renderApp();
+    press('→');
+    expect(texts()).toContain('kirja');
+  });
+
+  test('previous arrow on the first word wraps to the last word', () => {
+    const {texts, press} = renderApp();
+    press('←');
+    expect(texts()).toContain(words[words.length - 1].fi);
+  });
+
+  test('next arrow on the last word wraps to the first word', () => {
+    const {texts, press} = renderApp();
+    for (let i = 0; i < words.length; i++) {
+      press('→');
+    }
+    expect(texts()).toContain(words[0].fi);
+  });
+
+  test('moving to another word hides the translation', () => {
+    const {texts, press} = renderApp();
+    press('Näytä käännös');
+    press('→');
+    expect(texts()).not.toContain(words[1].en);
+    expect(texts()).toContain('Näytä käännös');
+  });
 });
