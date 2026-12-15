@@ -22,7 +22,8 @@ function Flashcard({
       </Text>
 
       {showTranslation && (
-        <Text style={[styles.translation, {color: isDarkMode ? '#aaa' : '#555'}]}>
+        <Text
+          style={[styles.translation, {color: isDarkMode ? '#aaa' : '#555'}]}>
           {card.en}
         </Text>
       )}

@@ -1,11 +1,5 @@
 import React, {useMemo, useState} from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  useColorScheme,
-  StatusBar,
-} from 'react-native';
+import {View, Text, StyleSheet, useColorScheme, StatusBar} from 'react-native';
 import {words} from './src/data/words';
 import {categories} from './src/data/categories';
 import type {CategoryId} from './src/types';
@@ -33,12 +27,12 @@ function App(): React.JSX.Element {
 
   const nextWord = () => {
     setShowTranslation(false);
-    setIndex((prev) => (prev + 1) % deck.length);
+    setIndex(prev => (prev + 1) % deck.length);
   };
 
   const prevWord = () => {
     setShowTranslation(false);
-    setIndex((prev) => (prev - 1 + deck.length) % deck.length);
+    setIndex(prev => (prev - 1 + deck.length) % deck.length);
   };
 
   const selectCategory = (next: CategoryId | null) => {

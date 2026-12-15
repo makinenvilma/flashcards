@@ -22,9 +22,7 @@ function renderFlashcard(showTranslation: boolean) {
       />,
     );
   });
-  return renderer.root
-    .findAllByType(Text)
-    .map(node => node.props.children);
+  return renderer.root.findAllByType(Text).map(node => node.props.children);
 }
 
 test('shows the Finnish word', () => {

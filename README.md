@@ -69,16 +69,16 @@ GitHub Actions runs all three on every push to `main` and on pull requests
 ## Layout of the code
 
 ```
-App.tsx           the app: state and screen layout
-src/components/   Flashcard, NavButtons and CategoryPicker
-src/data/words.ts the word list
-src/data/categories.ts the categories
-src/types.ts      the Card and Category types
-index.js          registers App with React Native
-app.json          app name and display name (Flashcards)
-__tests__/        tests for App (translation, navigation) and Flashcard
-android/          native Android project
-ios/              native iOS project and Podfile
+App.tsx                 the app: state and screen layout
+src/components/         Flashcard, NavButtons and CategoryPicker
+src/data/words.ts       the word list
+src/data/categories.ts  the categories
+src/types.ts            the Card and Category types
+index.js                registers App with React Native
+app.json                app name and display name (Flashcards)
+__tests__/              tests for App, Flashcard and the word data
+android/                native Android project
+ios/                    native iOS project and Podfile
 ```
 
 ## Next up
