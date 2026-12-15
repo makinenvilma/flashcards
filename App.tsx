@@ -8,6 +8,7 @@ import {
   StatusBar,
 } from 'react-native';
 import {words} from './src/data/words';
+import Flashcard from './src/components/Flashcard';
 
 function App(): React.JSX.Element {
   const isDarkMode = useColorScheme() === 'dark';
@@ -45,21 +46,12 @@ function App(): React.JSX.Element {
         Flashcards
       </Text>
 
-      <Text style={[styles.word, {color: isDarkMode ? '#fff' : '#000'}]}>
-        {currentWord.fi}
-      </Text>
-
-      {showTranslation && (
-        <Text style={[styles.translation, {color: isDarkMode ? '#aaa' : '#555'}]}>
-          {currentWord.en}
-        </Text>
-      )}
-
-      <TouchableOpacity onPress={() => setShowTranslation(!showTranslation)} style={styles.button}>
-        <Text style={styles.buttonText}>
-          {showTranslation ? 'Piilota käännös' : 'Näytä käännös'}
-        </Text>
-      </TouchableOpacity>
+      <Flashcard
+        card={currentWord}
+        showTranslation={showTranslation}
+        onToggleTranslation={() => setShowTranslation(!showTranslation)}
+        isDarkMode={isDarkMode}
+      />
 
       <View style={styles.navButtons}>
         <TouchableOpacity onPress={prevWord} style={styles.navButton}>
@@ -78,25 +70,6 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: 'bold',
     marginBottom: 30,
-  },
-  word: {
-    fontSize: 40,
-    marginBottom: 20,
-  },
-  translation: {
-    fontSize: 30,
-    marginBottom: 20,
-  },
-  button: {
-    backgroundColor: '#4A90E2',
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 25,
-    marginBottom: 40,
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 16,
   },
   navButtons: {
     flexDirection: 'row',
