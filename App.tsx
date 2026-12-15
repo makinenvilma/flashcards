@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useMemo, useState} from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,9 @@ import {
   StatusBar,
 } from 'react-native';
 import {words} from './src/data/words';
+import {categories} from './src/data/categories';
+import type {CategoryId} from './src/types';
+import CategoryPicker from './src/components/CategoryPicker';
 import Flashcard from './src/components/Flashcard';
 import NavButtons from './src/components/NavButtons';
 
@@ -14,19 +17,34 @@ function App(): React.JSX.Element {
   const isDarkMode = useColorScheme() === 'dark';
   const [index, setIndex] = useState(0);
   const [showTranslation, setShowTranslation] = useState(false);
+  const [category, setCategory] = useState<CategoryId | null>(null);
+
+  const deck = useMemo(
+    () =>
+      category === null
+        ? words
+        : words.filter(word => word.category === category),
+    [category],
+  );
 
   const backgroundColor = isDarkMode ? '#111' : '#fff';
 
-  const currentWord = words[index];
+  const currentWord = deck[index];
 
   const nextWord = () => {
     setShowTranslation(false);
-    setIndex((prev) => (prev + 1) % words.length);
+    setIndex((prev) => (prev + 1) % deck.length);
   };
 
   const prevWord = () => {
     setShowTranslation(false);
-    setIndex((prev) => (prev - 1 + words.length) % words.length);
+    setIndex((prev) => (prev - 1 + deck.length) % deck.length);
+  };
+
+  const selectCategory = (next: CategoryId | null) => {
+    setCategory(next);
+    setIndex(0);
+    setShowTranslation(false);
   };
 
   return (
@@ -39,6 +57,12 @@ function App(): React.JSX.Element {
       <Text style={[styles.title, {color: isDarkMode ? '#fff' : '#000'}]}>
         Flashcards
       </Text>
+
+      <CategoryPicker
+        categories={categories}
+        selected={category}
+        onSelect={selectCategory}
+      />
 
       <Flashcard
         card={currentWord}

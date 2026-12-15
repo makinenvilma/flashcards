@@ -12,13 +12,13 @@ Implemented:
 - One card at a time, showing the Finnish word
 - Button to show and hide the English translation
 - Arrow buttons for navigating the deck, wrapping around at the ends
+- Category picker (food and drink, animals, nature, home, colours, or all)
 - Follows the system light or dark mode
 
 Not implemented:
 
 - Words are hardcoded in `src/data/words.ts` (52 words)
 - Adding custom cards
-- Decks or categories
 - Saving progress. The app starts from the first card on every launch.
 - Shuffle and tracking of known words
 
@@ -69,7 +69,7 @@ GitHub Actions runs all three on every push to `main` and on pull requests
 
 ```
 App.tsx           the app: state and screen layout
-src/components/   Flashcard (word, translation, toggle) and NavButtons
+src/components/   Flashcard, NavButtons and CategoryPicker
 src/data/words.ts the word list
 src/data/categories.ts the categories
 src/types.ts      the Card and Category types

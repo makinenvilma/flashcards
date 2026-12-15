@@ -87,3 +87,42 @@ describe('navigation', () => {
     expect(texts()).toContain('Näytä käännös');
   });
 });
+
+describe('categories', () => {
+  const animals = words.filter(word => word.category === 'animals');
+
+  test('choosing a category starts from its first word', () => {
+    const {texts, press} = renderApp();
+    press('Eläimet');
+    expect(texts()).toContain(animals[0].fi);
+  });
+
+  test('navigation stays inside the chosen category', () => {
+    const {texts, press} = renderApp();
+    press('Eläimet');
+    press('←');
+    expect(texts()).toContain(animals[animals.length - 1].fi);
+    press('→');
+    expect(texts()).toContain(animals[0].fi);
+  });
+
+  test('changing category resets the position and hides the translation', () => {
+    const {texts, press} = renderApp();
+    press('→');
+    press('→');
+    press('Näytä käännös');
+    press('Värit');
+    const colours = words.filter(word => word.category === 'colours');
+    expect(texts()).toContain(colours[0].fi);
+    expect(texts()).not.toContain(colours[0].en);
+  });
+
+  test('"Kaikki" shows the whole deck again', () => {
+    const {texts, press} = renderApp();
+    press('Eläimet');
+    press('Kaikki');
+    expect(texts()).toContain(words[0].fi);
+    press('←');
+    expect(texts()).toContain(words[words.length - 1].fi);
+  });
+});
