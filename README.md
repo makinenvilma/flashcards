@@ -5,7 +5,7 @@ reveals the translation on a button press, and navigates the deck with arrow but
 
 ## Status
 
-Runs on iOS and Android. One screen, five words.
+Runs on iOS and Android. One screen, 52 words.
 
 Implemented:
 
@@ -16,7 +16,7 @@ Implemented:
 
 Not implemented:
 
-- Words are hardcoded in `src/data/words.ts` (five words)
+- Words are hardcoded in `src/data/words.ts` (52 words)
 - Adding custom cards
 - Decks or categories
 - Saving progress. The app starts from the first card on every launch.
