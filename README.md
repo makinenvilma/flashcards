@@ -54,6 +54,17 @@ bundle exec pod install --project-directory=ios
 npm run ios
 ```
 
+## Checks
+
+```bash
+npm test           # Jest tests in __tests__/
+npm run lint       # ESLint
+npm run typecheck  # TypeScript, no output files
+```
+
+GitHub Actions runs all three on every push to `main` and on pull requests
+(`.github/workflows/ci.yml`).
+
 ## Layout of the code
 
 ```
@@ -63,7 +74,7 @@ src/data/words.ts the word list
 src/types.ts      the Card type
 index.js          registers App with React Native
 app.json          app name and display name (Flashcards)
-__tests__/        one generated smoke test that renders App
+__tests__/        tests for App (translation, navigation) and Flashcard
 android/          native Android project
 ios/              native iOS project and Podfile
 ```
