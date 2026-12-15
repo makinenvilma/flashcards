@@ -21,7 +21,6 @@ Not implemented:
 - Decks or categories
 - Saving progress. The app starts from the first card on every launch.
 - Shuffle and tracking of known words
-- The project is still named AwesomeProject in `app.json` and the native folders
 
 ## Tech
 
@@ -60,7 +59,7 @@ npm run ios
 ```
 App.tsx          the app: word list, card, buttons, styles
 index.js         registers App with React Native
-app.json         app name, still the template default
+app.json         app name and display name (Flashcards)
 __tests__/       one generated smoke test that renders App
 android/         native Android project
 ios/             native iOS project and Podfile
@@ -72,4 +71,3 @@ ios/             native iOS project and Podfile
 2. Screen for adding cards
 3. Save the deck on the device
 4. Shuffle, and showing difficult words more often
-5. Rename the project from AwesomeProject
