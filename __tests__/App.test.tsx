@@ -199,6 +199,22 @@ describe('saved progress', () => {
     expect(texts()).toContain(`2 / ${animals.length}`);
   });
 
+  test('reopening the app keeps the known words', async () => {
+    const first = await renderApp();
+    first.press('Osaan tämän');
+    first.unmount();
+
+    const {texts} = await renderApp();
+    expect(texts()).toContain(words[0].fi);
+    expect(texts()).toContain('✓ Osattu');
+  });
+
+  test('ignores unreadable known words', async () => {
+    await AsyncStorage.setItem('flashcards/known', '{"not": "a list"}');
+    const {texts} = await renderApp();
+    expect(texts()).toContain('Osaan tämän');
+  });
+
   test('starts from the beginning if the saved data is unreadable', async () => {
     await AsyncStorage.setItem('flashcards/progress', 'not json');
     const {texts} = await renderApp();

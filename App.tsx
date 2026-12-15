@@ -4,7 +4,7 @@ import {wordsInCategory} from './src/data/words';
 import {categories} from './src/data/categories';
 import type {CategoryId} from './src/types';
 import CategoryPicker from './src/components/CategoryPicker';
-import {loadProgress, saveProgress} from './src/storage';
+import {loadKnown, loadProgress, saveKnown, saveProgress} from './src/storage';
 import Flashcard from './src/components/Flashcard';
 import NavButtons from './src/components/NavButtons';
 
@@ -22,13 +22,14 @@ function App(): React.JSX.Element {
 
   const currentWord = deck[index];
 
-  // Restore the saved category and card once, when the app starts.
+  // Restore the saved category, card and known words once, when the app starts.
   useEffect(() => {
     let cancelled = false;
-    loadProgress().then(saved => {
+    Promise.all([loadProgress(), loadKnown()]).then(([saved, savedKnown]) => {
       if (cancelled) {
         return;
       }
+      setKnown(savedKnown);
       if (saved) {
         const savedCategory = categories.some(c => c.id === saved.category)
           ? saved.category
@@ -52,6 +53,12 @@ function App(): React.JSX.Element {
       saveProgress({category, word: currentWord.fi});
     }
   }, [loaded, category, currentWord]);
+
+  useEffect(() => {
+    if (loaded) {
+      saveKnown(known);
+    }
+  }, [loaded, known]);
 
   const nextWord = () => {
     setShowTranslation(false);

@@ -15,7 +15,7 @@ Implemented:
 - Category picker (food and drink, animals, nature, home, colours, or all)
 - Position in the deck under the arrows, e.g. "3 / 11"
 - Remembers the category and card between launches (AsyncStorage)
-- Button to mark a word as known (not saved yet)
+- Button to mark a word as known, saved between launches
 - Follows the system light or dark mode
 
 Not implemented:

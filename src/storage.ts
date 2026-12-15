@@ -42,3 +42,29 @@ export async function saveProgress(progress: Progress): Promise<void> {
     // Saving is best effort: the app keeps working without it.
   }
 }
+
+const KNOWN_KEY = 'flashcards/known';
+
+/** Returns the Finnish words marked as known, or an empty list. */
+export async function loadKnown(): Promise<string[]> {
+  try {
+    const raw = await AsyncStorage.getItem(KNOWN_KEY);
+    if (raw === null) {
+      return [];
+    }
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((word): word is string => typeof word === 'string')
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function saveKnown(known: string[]): Promise<void> {
+  try {
+    await AsyncStorage.setItem(KNOWN_KEY, JSON.stringify(known));
+  } catch {
+    // Saving is best effort: the app keeps working without it.
+  }
+}
