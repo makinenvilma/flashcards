@@ -1,4 +1,4 @@
-import type {Card} from '../types';
+import type {Card, CategoryId} from '../types';
 
 export const words: Card[] = [
   {fi: 'omena', en: 'apple', category: 'food'},
@@ -64,3 +64,10 @@ export const words: Card[] = [
   {fi: 'ruskea', en: 'brown', category: 'colours'},
   {fi: 'harmaa', en: 'grey', category: 'colours'},
 ];
+
+/** The words in a category, or every word when category is null. */
+export function wordsInCategory(category: CategoryId | null): Card[] {
+  return category === null
+    ? words
+    : words.filter(word => word.category === category);
+}

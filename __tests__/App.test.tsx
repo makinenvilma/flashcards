@@ -5,12 +5,18 @@
 import React from 'react';
 import {Text, TouchableOpacity} from 'react-native';
 import ReactTestRenderer from 'react-test-renderer';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import App from '../App';
 import {words} from '../src/data/words';
 
-function renderApp() {
+beforeEach(async () => {
+  await AsyncStorage.clear();
+});
+
+// Renders App and waits for the saved progress to load.
+async function renderApp() {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
-  ReactTestRenderer.act(() => {
+  await ReactTestRenderer.act(async () => {
     renderer = ReactTestRenderer.create(<App />);
   });
   const root = renderer.root;
@@ -31,23 +37,27 @@ function renderApp() {
     });
   };
 
-  return {texts, press};
+  const unmount = () => {
+    ReactTestRenderer.act(() => {
+      renderer.unmount();
+    });
+  };
+
+  return {texts, press, unmount};
 }
 
 test('renders correctly', async () => {
-  await ReactTestRenderer.act(() => {
-    ReactTestRenderer.create(<App />);
-  });
+  await renderApp();
 });
 
-test('starts on the first word with the translation hidden', () => {
-  const {texts} = renderApp();
+test('starts on the first word with the translation hidden', async () => {
+  const {texts} = await renderApp();
   expect(texts()).toContain('omena');
   expect(texts()).not.toContain('apple');
 });
 
-test('toggles the translation on and off', () => {
-  const {texts, press} = renderApp();
+test('toggles the translation on and off', async () => {
+  const {texts, press} = await renderApp();
 
   press('Näytä käännös');
   expect(texts()).toContain('apple');
@@ -59,28 +69,28 @@ test('toggles the translation on and off', () => {
 });
 
 describe('navigation', () => {
-  test('next arrow moves to the next word', () => {
-    const {texts, press} = renderApp();
+  test('next arrow moves to the next word', async () => {
+    const {texts, press} = await renderApp();
     press('→');
     expect(texts()).toContain('kirja');
   });
 
-  test('previous arrow on the first word wraps to the last word', () => {
-    const {texts, press} = renderApp();
+  test('previous arrow on the first word wraps to the last word', async () => {
+    const {texts, press} = await renderApp();
     press('←');
     expect(texts()).toContain(words[words.length - 1].fi);
   });
 
-  test('next arrow on the last word wraps to the first word', () => {
-    const {texts, press} = renderApp();
+  test('next arrow on the last word wraps to the first word', async () => {
+    const {texts, press} = await renderApp();
     for (let i = 0; i < words.length; i++) {
       press('→');
     }
     expect(texts()).toContain(words[0].fi);
   });
 
-  test('moving to another word hides the translation', () => {
-    const {texts, press} = renderApp();
+  test('moving to another word hides the translation', async () => {
+    const {texts, press} = await renderApp();
     press('Näytä käännös');
     press('→');
     expect(texts()).not.toContain(words[1].en);
@@ -91,14 +101,14 @@ describe('navigation', () => {
 describe('categories', () => {
   const animals = words.filter(word => word.category === 'animals');
 
-  test('choosing a category starts from its first word', () => {
-    const {texts, press} = renderApp();
+  test('choosing a category starts from its first word', async () => {
+    const {texts, press} = await renderApp();
     press('Eläimet');
     expect(texts()).toContain(animals[0].fi);
   });
 
-  test('navigation stays inside the chosen category', () => {
-    const {texts, press} = renderApp();
+  test('navigation stays inside the chosen category', async () => {
+    const {texts, press} = await renderApp();
     press('Eläimet');
     press('←');
     expect(texts()).toContain(animals[animals.length - 1].fi);
@@ -106,8 +116,8 @@ describe('categories', () => {
     expect(texts()).toContain(animals[0].fi);
   });
 
-  test('changing category resets the position and hides the translation', () => {
-    const {texts, press} = renderApp();
+  test('changing category resets the position and hides the translation', async () => {
+    const {texts, press} = await renderApp();
     press('→');
     press('→');
     press('Näytä käännös');
@@ -117,8 +127,8 @@ describe('categories', () => {
     expect(texts()).not.toContain(colours[0].en);
   });
 
-  test('"Kaikki" shows the whole deck again', () => {
-    const {texts, press} = renderApp();
+  test('"Kaikki" shows the whole deck again', async () => {
+    const {texts, press} = await renderApp();
     press('Eläimet');
     press('Kaikki');
     expect(texts()).toContain(words[0].fi);
@@ -128,8 +138,8 @@ describe('categories', () => {
 });
 
 describe('position in deck', () => {
-  test('shows the position and the deck size', () => {
-    const {texts, press} = renderApp();
+  test('shows the position and the deck size', async () => {
+    const {texts, press} = await renderApp();
     expect(texts()).toContain(`1 / ${words.length}`);
     press('→');
     expect(texts()).toContain(`2 / ${words.length}`);
@@ -138,10 +148,51 @@ describe('position in deck', () => {
     expect(texts()).toContain(`${words.length} / ${words.length}`);
   });
 
-  test('counts only the words in the chosen category', () => {
-    const {texts, press} = renderApp();
+  test('counts only the words in the chosen category', async () => {
+    const {texts, press} = await renderApp();
     press('Värit');
     const colours = words.filter(word => word.category === 'colours');
     expect(texts()).toContain(`1 / ${colours.length}`);
+  });
+});
+
+describe('saved progress', () => {
+  test('reopening the app returns to the same card', async () => {
+    const first = await renderApp();
+    first.press('→');
+    first.press('→');
+    first.unmount();
+
+    const {texts} = await renderApp();
+    expect(texts()).toContain(words[2].fi);
+    expect(texts()).toContain(`3 / ${words.length}`);
+  });
+
+  test('reopening the app restores the chosen category', async () => {
+    const animals = words.filter(word => word.category === 'animals');
+    const first = await renderApp();
+    first.press('Eläimet');
+    first.press('→');
+    first.unmount();
+
+    const {texts} = await renderApp();
+    expect(texts()).toContain(animals[1].fi);
+    expect(texts()).toContain(`2 / ${animals.length}`);
+  });
+
+  test('starts from the beginning if the saved data is unreadable', async () => {
+    await AsyncStorage.setItem('flashcards/progress', 'not json');
+    const {texts} = await renderApp();
+    expect(texts()).toContain(words[0].fi);
+  });
+
+  test('starts from the beginning if the saved word no longer exists', async () => {
+    await AsyncStorage.setItem(
+      'flashcards/progress',
+      JSON.stringify({category: 'animals', word: 'lohikäärme'}),
+    );
+    const animals = words.filter(word => word.category === 'animals');
+    const {texts} = await renderApp();
+    expect(texts()).toContain(animals[0].fi);
   });
 });

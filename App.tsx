@@ -1,9 +1,10 @@
-import React, {useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {View, Text, StyleSheet, useColorScheme, StatusBar} from 'react-native';
-import {words} from './src/data/words';
+import {wordsInCategory} from './src/data/words';
 import {categories} from './src/data/categories';
 import type {CategoryId} from './src/types';
 import CategoryPicker from './src/components/CategoryPicker';
+import {loadProgress, saveProgress} from './src/storage';
 import Flashcard from './src/components/Flashcard';
 import NavButtons from './src/components/NavButtons';
 
@@ -12,18 +13,44 @@ function App(): React.JSX.Element {
   const [index, setIndex] = useState(0);
   const [showTranslation, setShowTranslation] = useState(false);
   const [category, setCategory] = useState<CategoryId | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
-  const deck = useMemo(
-    () =>
-      category === null
-        ? words
-        : words.filter(word => word.category === category),
-    [category],
-  );
+  const deck = useMemo(() => wordsInCategory(category), [category]);
 
   const backgroundColor = isDarkMode ? '#111' : '#fff';
 
   const currentWord = deck[index];
+
+  // Restore the saved category and card once, when the app starts.
+  useEffect(() => {
+    let cancelled = false;
+    loadProgress().then(saved => {
+      if (cancelled) {
+        return;
+      }
+      if (saved) {
+        const savedCategory = categories.some(c => c.id === saved.category)
+          ? saved.category
+          : null;
+        const savedIndex = wordsInCategory(savedCategory).findIndex(
+          word => word.fi === saved.word,
+        );
+        setCategory(savedCategory);
+        setIndex(Math.max(savedIndex, 0));
+      }
+      setLoaded(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Save after every change, but not before the saved state has been read.
+  useEffect(() => {
+    if (loaded) {
+      saveProgress({category, word: currentWord.fi});
+    }
+  }, [loaded, category, currentWord]);
 
   const nextWord = () => {
     setShowTranslation(false);

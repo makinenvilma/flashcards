@@ -14,13 +14,13 @@ Implemented:
 - Arrow buttons for navigating the deck, wrapping around at the ends
 - Category picker (food and drink, animals, nature, home, colours, or all)
 - Position in the deck under the arrows, e.g. "3 / 11"
+- Remembers the category and card between launches (AsyncStorage)
 - Follows the system light or dark mode
 
 Not implemented:
 
 - Words are hardcoded in `src/data/words.ts` (52 words)
 - Adding custom cards
-- Saving progress. The app starts from the first card on every launch.
 - Shuffle and tracking of known words
 
 ## Tech
@@ -74,6 +74,7 @@ src/components/         Flashcard, NavButtons and CategoryPicker
 src/data/words.ts       the word list
 src/data/categories.ts  the categories
 src/types.ts            the Card and Category types
+src/storage.ts          saving and loading progress with AsyncStorage
 index.js                registers App with React Native
 app.json                app name and display name (Flashcards)
 __tests__/              tests for App, Flashcard and the word data
