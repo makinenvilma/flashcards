@@ -162,7 +162,8 @@ function App(): React.JSX.Element {
         backgroundColor={backgroundColor}
       />
 
-      <Text style={[styles.title, {color: isDarkMode ? '#fff' : '#000'}]}>
+      <Text
+        style={[styles.title, isDarkMode ? styles.textDark : styles.textLight]}>
         Flashcards
       </Text>
 
@@ -235,6 +236,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
+  },
+  textLight: {
+    color: '#000',
+  },
+  textDark: {
+    color: '#fff',
   },
   title: {
     fontSize: 28,

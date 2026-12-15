@@ -27,13 +27,17 @@ function Flashcard({
 
   return (
     <View style={styles.container}>
-      <Text style={[styles.word, {color: isDarkMode ? '#fff' : '#000'}]}>
+      <Text
+        style={[styles.word, isDarkMode ? styles.wordDark : styles.wordLight]}>
         {front}
       </Text>
 
       {showTranslation && (
         <Text
-          style={[styles.translation, {color: isDarkMode ? '#aaa' : '#555'}]}>
+          style={[
+            styles.translation,
+            isDarkMode ? styles.translationDark : styles.translationLight,
+          ]}>
           {back}
         </Text>
       )}
@@ -65,9 +69,21 @@ const styles = StyleSheet.create({
     fontSize: 40,
     marginBottom: 20,
   },
+  wordLight: {
+    color: '#000',
+  },
+  wordDark: {
+    color: '#fff',
+  },
   translation: {
     fontSize: 30,
     marginBottom: 20,
+  },
+  translationLight: {
+    color: '#555',
+  },
+  translationDark: {
+    color: '#aaa',
   },
   button: {
     backgroundColor: '#4A90E2',
