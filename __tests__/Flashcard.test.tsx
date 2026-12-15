@@ -6,8 +6,9 @@ import React from 'react';
 import {Text} from 'react-native';
 import ReactTestRenderer from 'react-test-renderer';
 import Flashcard from '../src/components/Flashcard';
+import type {Card} from '../src/types';
 
-const card = {fi: 'koira', en: 'dog'};
+const card: Card = {fi: 'koira', en: 'dog', category: 'animals'};
 
 function renderFlashcard(showTranslation: boolean) {
   let renderer!: ReactTestRenderer.ReactTestRenderer;

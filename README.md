@@ -71,7 +71,8 @@ GitHub Actions runs all three on every push to `main` and on pull requests
 App.tsx           the app: state and screen layout
 src/components/   Flashcard (word, translation, toggle) and NavButtons
 src/data/words.ts the word list
-src/types.ts      the Card type
+src/data/categories.ts the categories
+src/types.ts      the Card and Category types
 index.js          registers App with React Native
 app.json          app name and display name (Flashcards)
 __tests__/        tests for App (translation, navigation) and Flashcard
