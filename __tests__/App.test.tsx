@@ -230,6 +230,29 @@ describe('known words', () => {
   });
 });
 
+describe('progress', () => {
+  test('counts the known words in the whole deck', async () => {
+    const {texts, press} = await renderApp();
+    expect(texts()).toContain(`Osattu 0 / ${words.length}`);
+    press('Osaan tämän');
+    press('→');
+    press('Osaan tämän');
+    expect(texts()).toContain(`Osattu 2 / ${words.length}`);
+    press('✓ Osattu');
+    expect(texts()).toContain(`Osattu 1 / ${words.length}`);
+  });
+
+  test('counts only the chosen category', async () => {
+    const animals = words.filter(word => word.category === 'animals');
+    const {texts, press} = await renderApp();
+    press('Osaan tämän'); // omena, not an animal
+    press('Eläimet');
+    expect(texts()).toContain(`Osattu 0 / ${animals.length}`);
+    press('Osaan tämän');
+    expect(texts()).toContain(`Osattu 1 / ${animals.length}`);
+  });
+});
+
 describe('only unknown words', () => {
   test('leaves out the words marked as known', async () => {
     const {texts, press} = await renderApp();

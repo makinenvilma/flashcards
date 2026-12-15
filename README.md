@@ -18,6 +18,7 @@ Implemented:
 - Button to mark a word as known, saved between launches
 - Shuffle button for the current category (the order is not saved)
 - "Only unknown words" mode, with a message when every word is known
+- Progress bar showing how many words of the category are known
 - Follows the system light or dark mode
 
 Not implemented:
@@ -72,7 +73,7 @@ GitHub Actions runs all three on every push to `main` and on pull requests
 
 ```
 App.tsx                 the app: state and screen layout
-src/components/         Flashcard, NavButtons and CategoryPicker
+src/components/         Flashcard, NavButtons, CategoryPicker and ProgressBar
 src/data/words.ts       the word list
 src/data/categories.ts  the categories
 src/types.ts            the Card and Category types

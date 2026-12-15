@@ -15,6 +15,7 @@ import CategoryPicker from './src/components/CategoryPicker';
 import {loadKnown, loadProgress, saveKnown, saveProgress} from './src/storage';
 import Flashcard from './src/components/Flashcard';
 import NavButtons from './src/components/NavButtons';
+import ProgressBar from './src/components/ProgressBar';
 
 /** The cards whose Finnish word is not in `hidden`, or all cards if null. */
 function withoutWords(cards: Card[], hidden: string[] | null): Card[] {
@@ -166,6 +167,11 @@ function App(): React.JSX.Element {
         onSelect={selectCategory}
       />
 
+      <ProgressBar
+        known={orderedDeck.filter(card => known.includes(card.fi)).length}
+        total={orderedDeck.length}
+      />
+
       {currentWord ? (
         <>
           <Flashcard
@@ -215,7 +221,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    marginBottom: 30,
+    marginBottom: 20,
   },
   position: {
     marginTop: 10,
