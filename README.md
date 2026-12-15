@@ -1,7 +1,7 @@
 # Flashcards
 
-A mobile app for practising Finnish to English vocabulary. Shows one word at a time,
-reveals the translation on a button press, and navigates the deck with arrow buttons.
+A mobile app for practising Finnish and English vocabulary. Shows one word at a time,
+reveals the translation on a button press, and keeps track of the words you know.
 
 ## Status
 
@@ -9,7 +9,7 @@ Runs on iOS and Android. One screen, 52 words.
 
 Implemented:
 
-- One card at a time, showing the Finnish word
+- One card at a time
 - Button to show and hide the translation
 - Direction switch: Finnish → English or English → Finnish
 - Arrow buttons and left/right swipes for navigating the deck, wrapping around at the ends
@@ -24,14 +24,17 @@ Implemented:
 
 Not implemented:
 
-- Words are hardcoded in `src/data/words.ts` (52 words)
-- Adding custom cards
+- Words are hardcoded in `src/data/words.ts`, so new words need a code change
+- Adding, editing or deleting cards in the app
+- The shuffled order and the direction are not saved between launches
 
 ## Tech
 
 React Native 0.79, React 19 and TypeScript. No navigation library, state library or
-backend. `App.tsx` holds the state in two `useState` hooks and renders the
-`Flashcard` and `NavButtons` components from `src/components/`. Dark mode uses `useColorScheme` and follows the system setting.
+backend. `App.tsx` holds the state in `useState` hooks and renders the components in
+`src/components/`. Progress and known words are saved with AsyncStorage. Swipes use
+React Native's `PanResponder`. Dark mode uses `useColorScheme` and follows the system
+setting.
 
 Requires Node 18 or newer. iOS builds also require Ruby and CocoaPods, installed
 through the included Gemfile.
@@ -83,13 +86,14 @@ src/utils/shuffle.ts    Fisher–Yates shuffle
 src/hooks/useSwipe.ts   swipe gestures with PanResponder
 index.js                registers App with React Native
 app.json                app name and display name (Flashcards)
-__tests__/              tests for App, Flashcard and the word data
+__tests__/              tests for App, Flashcard, the word data, shuffle and swipes
 android/                native Android project
 ios/                    native iOS project and Podfile
 ```
 
 ## Next up
 
-1. Screen for adding cards
-2. Save the deck on the device
-3. Shuffle, and showing difficult words more often
+1. Screen for adding, editing and deleting cards
+2. Show difficult words more often
+3. Card flip animation
+4. Accessibility labels for screen readers
