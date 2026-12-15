@@ -59,6 +59,7 @@ npm run ios
 ```
 App.tsx           the app: card, buttons, styles
 src/data/words.ts the word list
+src/types.ts      the Card type
 index.js          registers App with React Native
 app.json          app name and display name (Flashcards)
 __tests__/        one generated smoke test that renders App
