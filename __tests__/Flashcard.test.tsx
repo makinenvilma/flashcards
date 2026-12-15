@@ -10,7 +10,7 @@ import type {Card} from '../src/types';
 
 const card: Card = {fi: 'koira', en: 'dog', category: 'animals'};
 
-function renderFlashcard(showTranslation: boolean) {
+function renderFlashcard(showTranslation: boolean, isKnown = false) {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
   ReactTestRenderer.act(() => {
     renderer = ReactTestRenderer.create(
@@ -18,6 +18,8 @@ function renderFlashcard(showTranslation: boolean) {
         card={card}
         showTranslation={showTranslation}
         onToggleTranslation={() => {}}
+        isKnown={isKnown}
+        onToggleKnown={() => {}}
         isDarkMode={false}
       />,
     );
@@ -35,4 +37,12 @@ test('hides the translation by default', () => {
 
 test('shows the translation when showTranslation is true', () => {
   expect(renderFlashcard(true)).toContain('dog');
+});
+
+test('offers to mark an unknown word as known', () => {
+  expect(renderFlashcard(false, false)).toContain('Osaan tämän');
+});
+
+test('shows a known word as known', () => {
+  expect(renderFlashcard(false, true)).toContain('✓ Osattu');
 });

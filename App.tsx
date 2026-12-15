@@ -14,6 +14,7 @@ function App(): React.JSX.Element {
   const [showTranslation, setShowTranslation] = useState(false);
   const [category, setCategory] = useState<CategoryId | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [known, setKnown] = useState<string[]>([]);
 
   const deck = useMemo(() => wordsInCategory(category), [category]);
 
@@ -62,6 +63,13 @@ function App(): React.JSX.Element {
     setIndex(prev => (prev - 1 + deck.length) % deck.length);
   };
 
+  const toggleKnown = () => {
+    const word = currentWord.fi;
+    setKnown(prev =>
+      prev.includes(word) ? prev.filter(w => w !== word) : [...prev, word],
+    );
+  };
+
   const selectCategory = (next: CategoryId | null) => {
     setCategory(next);
     setIndex(0);
@@ -89,6 +97,8 @@ function App(): React.JSX.Element {
         card={currentWord}
         showTranslation={showTranslation}
         onToggleTranslation={() => setShowTranslation(!showTranslation)}
+        isKnown={known.includes(currentWord.fi)}
+        onToggleKnown={toggleKnown}
         isDarkMode={isDarkMode}
       />
 

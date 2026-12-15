@@ -156,6 +156,25 @@ describe('position in deck', () => {
   });
 });
 
+describe('known words', () => {
+  test('marking a word as known applies only to that word', async () => {
+    const {texts, press} = await renderApp();
+    press('Osaan tämän');
+    expect(texts()).toContain('✓ Osattu');
+    press('→');
+    expect(texts()).toContain('Osaan tämän');
+    press('←');
+    expect(texts()).toContain('✓ Osattu');
+  });
+
+  test('pressing again removes the mark', async () => {
+    const {texts, press} = await renderApp();
+    press('Osaan tämän');
+    press('✓ Osattu');
+    expect(texts()).toContain('Osaan tämän');
+  });
+});
+
 describe('saved progress', () => {
   test('reopening the app returns to the same card', async () => {
     const first = await renderApp();
