@@ -15,13 +15,7 @@ function App(): React.JSX.Element {
   const [index, setIndex] = useState(0);
   const [showTranslation, setShowTranslation] = useState(false);
 
-  const backgroundStyle = {
-    flex: 1,
-    backgroundColor: isDarkMode ? '#111' : '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
-  };
+  const backgroundColor = isDarkMode ? '#111' : '#fff';
 
   const currentWord = words[index];
 
@@ -36,10 +30,10 @@ function App(): React.JSX.Element {
   };
 
   return (
-    <View style={backgroundStyle}>
+    <View style={[styles.container, {backgroundColor}]}>
       <StatusBar
         barStyle={isDarkMode ? 'light-content' : 'dark-content'}
-        backgroundColor={backgroundStyle.backgroundColor}
+        backgroundColor={backgroundColor}
       />
 
       <Text style={[styles.title, {color: isDarkMode ? '#fff' : '#000'}]}>
@@ -59,6 +53,12 @@ function App(): React.JSX.Element {
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 20,
+  },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
