@@ -7,14 +7,7 @@ import {
   useColorScheme,
   StatusBar,
 } from 'react-native';
-
-const words = [
-  {fi: 'omena', en: 'apple'},
-  {fi: 'kirja', en: 'book'},
-  {fi: 'koira', en: 'dog'},
-  {fi: 'aurinko', en: 'sun'},
-  {fi: 'vesi', en: 'water'},
-];
+import {words} from './src/data/words';
 
 function App(): React.JSX.Element {
   const isDarkMode = useColorScheme() === 'dark';

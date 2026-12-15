@@ -16,7 +16,7 @@ Implemented:
 
 Not implemented:
 
-- Words are hardcoded in `App.tsx` (five words)
+- Words are hardcoded in `src/data/words.ts` (five words)
 - Adding custom cards
 - Decks or categories
 - Saving progress. The app starts from the first card on every launch.
@@ -57,17 +57,17 @@ npm run ios
 ## Layout of the code
 
 ```
-App.tsx          the app: word list, card, buttons, styles
-index.js         registers App with React Native
-app.json         app name and display name (Flashcards)
-__tests__/       one generated smoke test that renders App
-android/         native Android project
-ios/             native iOS project and Podfile
+App.tsx           the app: card, buttons, styles
+src/data/words.ts the word list
+index.js          registers App with React Native
+app.json          app name and display name (Flashcards)
+__tests__/        one generated smoke test that renders App
+android/          native Android project
+ios/              native iOS project and Podfile
 ```
 
 ## Next up
 
-1. Move the words from `App.tsx` to a separate file
-2. Screen for adding cards
-3. Save the deck on the device
-4. Shuffle, and showing difficult words more often
+1. Screen for adding cards
+2. Save the deck on the device
+3. Shuffle, and showing difficult words more often
