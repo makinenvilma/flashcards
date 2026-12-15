@@ -12,7 +12,7 @@ Implemented:
 - One card at a time, showing the Finnish word
 - Button to show and hide the translation
 - Direction switch: Finnish → English or English → Finnish
-- Arrow buttons for navigating the deck, wrapping around at the ends
+- Arrow buttons and left/right swipes for navigating the deck, wrapping around at the ends
 - Category picker (food and drink, animals, nature, home, colours, or all)
 - Position in the deck under the arrows, e.g. "3 / 11"
 - Remembers the category and card between launches (AsyncStorage)
@@ -80,6 +80,7 @@ src/data/categories.ts  the categories
 src/types.ts            the Card and Category types
 src/storage.ts          saving and loading progress with AsyncStorage
 src/utils/shuffle.ts    Fisher–Yates shuffle
+src/hooks/useSwipe.ts   swipe gestures with PanResponder
 index.js                registers App with React Native
 app.json                app name and display name (Flashcards)
 __tests__/              tests for App, Flashcard and the word data

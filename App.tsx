@@ -11,6 +11,7 @@ import {wordsInCategory} from './src/data/words';
 import {categories} from './src/data/categories';
 import type {Card, CategoryId} from './src/types';
 import {shuffle} from './src/utils/shuffle';
+import {useSwipe} from './src/hooks/useSwipe';
 import CategoryPicker from './src/components/CategoryPicker';
 import {loadKnown, loadProgress, saveKnown, saveProgress} from './src/storage';
 import Flashcard from './src/components/Flashcard';
@@ -106,6 +107,9 @@ function App(): React.JSX.Element {
     setIndex(prev => (prev - 1 + deck.length) % deck.length);
   };
 
+  // Swiping left moves forward, like turning a page.
+  const swipeHandlers = useSwipe(nextWord, prevWord);
+
   const toggleKnown = () => {
     if (!currentWord) {
       return;
@@ -175,15 +179,17 @@ function App(): React.JSX.Element {
 
       {currentWord ? (
         <>
-          <Flashcard
-            card={currentWord}
-            reversed={reversed}
-            showTranslation={showTranslation}
-            onToggleTranslation={() => setShowTranslation(!showTranslation)}
-            isKnown={known.includes(currentWord.fi)}
-            onToggleKnown={toggleKnown}
-            isDarkMode={isDarkMode}
-          />
+          <View {...swipeHandlers}>
+            <Flashcard
+              card={currentWord}
+              reversed={reversed}
+              showTranslation={showTranslation}
+              onToggleTranslation={() => setShowTranslation(!showTranslation)}
+              isKnown={known.includes(currentWord.fi)}
+              onToggleKnown={toggleKnown}
+              isDarkMode={isDarkMode}
+            />
+          </View>
 
           <NavButtons onPrev={prevWord} onNext={nextWord} />
 
