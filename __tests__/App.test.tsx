@@ -126,3 +126,22 @@ describe('categories', () => {
     expect(texts()).toContain(words[words.length - 1].fi);
   });
 });
+
+describe('position in deck', () => {
+  test('shows the position and the deck size', () => {
+    const {texts, press} = renderApp();
+    expect(texts()).toContain(`1 / ${words.length}`);
+    press('→');
+    expect(texts()).toContain(`2 / ${words.length}`);
+    press('←');
+    press('←');
+    expect(texts()).toContain(`${words.length} / ${words.length}`);
+  });
+
+  test('counts only the words in the chosen category', () => {
+    const {texts, press} = renderApp();
+    press('Värit');
+    const colours = words.filter(word => word.category === 'colours');
+    expect(texts()).toContain(`1 / ${colours.length}`);
+  });
+});

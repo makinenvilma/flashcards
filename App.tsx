@@ -72,6 +72,8 @@ function App(): React.JSX.Element {
       />
 
       <NavButtons onPrev={prevWord} onNext={nextWord} />
+
+      <Text style={styles.position}>{`${index + 1} / ${deck.length}`}</Text>
     </View>
   );
 }
@@ -87,6 +89,11 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: 'bold',
     marginBottom: 30,
+  },
+  position: {
+    marginTop: 10,
+    fontSize: 16,
+    color: '#888',
   },
 });
 

@@ -13,6 +13,7 @@ Implemented:
 - Button to show and hide the English translation
 - Arrow buttons for navigating the deck, wrapping around at the ends
 - Category picker (food and drink, animals, nature, home, colours, or all)
+- Position in the deck under the arrows, e.g. "3 / 11"
 - Follows the system light or dark mode
 
 Not implemented:
