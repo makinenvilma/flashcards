@@ -230,6 +230,51 @@ describe('known words', () => {
   });
 });
 
+describe('only unknown words', () => {
+  test('leaves out the words marked as known', async () => {
+    const {texts, press} = await renderApp();
+    press('Osaan tämän');
+    press('Vain osaamattomat');
+    expect(texts()).toContain(words[1].fi);
+    expect(texts()).toContain(`1 / ${words.length - 1}`);
+  });
+
+  test('a card marked as known stays until the mode is turned off', async () => {
+    const {texts, press} = await renderApp();
+    press('Vain osaamattomat');
+    press('Osaan tämän');
+    expect(texts()).toContain(words[0].fi);
+    expect(texts()).toContain(`1 / ${words.length}`);
+
+    press('Näytä myös osatut');
+    press('Vain osaamattomat');
+    expect(texts()).toContain(`1 / ${words.length - 1}`);
+  });
+
+  test('shows a message when every word in the deck is known', async () => {
+    const colours = words.filter(word => word.category === 'colours');
+    const {texts, press} = await renderApp();
+    press('Värit');
+    for (let i = 0; i < colours.length; i++) {
+      press('Osaan tämän');
+      press('→');
+    }
+    press('Vain osaamattomat');
+    expect(texts()).toContain('Kaikki tämän pakan sanat on osattu!');
+    expect(texts()).not.toContain('Sekoita');
+
+    press('Näytä myös osatut');
+    expect(texts()).toContain(colours[0].fi);
+  });
+
+  test('changing category keeps the mode on', async () => {
+    const {texts, press} = await renderApp();
+    press('Vain osaamattomat');
+    press('Eläimet');
+    expect(texts()).toContain('Näytä myös osatut');
+  });
+});
+
 describe('saved progress', () => {
   test('reopening the app returns to the same card', async () => {
     const first = await renderApp();

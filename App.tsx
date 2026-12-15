@@ -16,6 +16,18 @@ import {loadKnown, loadProgress, saveKnown, saveProgress} from './src/storage';
 import Flashcard from './src/components/Flashcard';
 import NavButtons from './src/components/NavButtons';
 
+/** The cards whose Finnish word is not in `hidden`, or all cards if null. */
+function withoutWords(cards: Card[], hidden: string[] | null): Card[] {
+  return hidden === null
+    ? cards
+    : cards.filter(card => !hidden.includes(card.fi));
+}
+
+/** The position of `card` in `cards`, or 0 if it is missing. */
+function indexOrStart(cards: Card[], card: Card | undefined): number {
+  return card ? Math.max(cards.indexOf(card), 0) : 0;
+}
+
 function App(): React.JSX.Element {
   const isDarkMode = useColorScheme() === 'dark';
   const [index, setIndex] = useState(0);
@@ -27,12 +39,22 @@ function App(): React.JSX.Element {
   // A shuffled copy of the category's words, or null for the normal order.
   const [shuffledDeck, setShuffledDeck] = useState<Card[] | null>(null);
 
+  // In "only unknown" mode, the words that were known when the mode was
+  // turned on. Taken as a snapshot so a card does not vanish when it is
+  // marked as known; null when the mode is off.
+  const [hiddenKnown, setHiddenKnown] = useState<string[] | null>(null);
+
   const orderedDeck = useMemo(() => wordsInCategory(category), [category]);
-  const deck = shuffledDeck ?? orderedDeck;
+  const baseDeck = shuffledDeck ?? orderedDeck;
+  const deck = useMemo(
+    () => withoutWords(baseDeck, hiddenKnown),
+    [baseDeck, hiddenKnown],
+  );
 
   const backgroundColor = isDarkMode ? '#111' : '#fff';
 
-  const currentWord = deck[index];
+  // Undefined only when "only unknown" mode leaves the deck empty.
+  const currentWord: Card | undefined = deck[index];
 
   // Restore the saved category, card and known words once, when the app starts.
   useEffect(() => {
@@ -61,7 +83,7 @@ function App(): React.JSX.Element {
 
   // Save after every change, but not before the saved state has been read.
   useEffect(() => {
-    if (loaded) {
+    if (loaded && currentWord) {
       saveProgress({category, word: currentWord.fi});
     }
   }, [loaded, category, currentWord]);
@@ -83,6 +105,9 @@ function App(): React.JSX.Element {
   };
 
   const toggleKnown = () => {
+    if (!currentWord) {
+      return;
+    }
     const word = currentWord.fi;
     setKnown(prev =>
       prev.includes(word) ? prev.filter(w => w !== word) : [...prev, word],
@@ -97,13 +122,29 @@ function App(): React.JSX.Element {
     } else {
       // Back to the normal order, staying on the same word.
       setShuffledDeck(null);
-      setIndex(Math.max(orderedDeck.indexOf(currentWord), 0));
+      setIndex(
+        indexOrStart(withoutWords(orderedDeck, hiddenKnown), currentWord),
+      );
+    }
+  };
+
+  const toggleOnlyUnknown = () => {
+    setShowTranslation(false);
+    if (hiddenKnown === null) {
+      const hidden = [...known];
+      setHiddenKnown(hidden);
+      setIndex(indexOrStart(withoutWords(baseDeck, hidden), currentWord));
+    } else {
+      setHiddenKnown(null);
+      setIndex(indexOrStart(baseDeck, currentWord));
     }
   };
 
   const selectCategory = (next: CategoryId | null) => {
     setCategory(next);
     setShuffledDeck(null);
+    // Keep the mode on, but take a fresh snapshot of the known words.
+    setHiddenKnown(prev => (prev === null ? null : [...known]));
     setIndex(0);
     setShowTranslation(false);
   };
@@ -125,24 +166,41 @@ function App(): React.JSX.Element {
         onSelect={selectCategory}
       />
 
-      <Flashcard
-        card={currentWord}
-        showTranslation={showTranslation}
-        onToggleTranslation={() => setShowTranslation(!showTranslation)}
-        isKnown={known.includes(currentWord.fi)}
-        onToggleKnown={toggleKnown}
-        isDarkMode={isDarkMode}
-      />
+      {currentWord ? (
+        <>
+          <Flashcard
+            card={currentWord}
+            showTranslation={showTranslation}
+            onToggleTranslation={() => setShowTranslation(!showTranslation)}
+            isKnown={known.includes(currentWord.fi)}
+            onToggleKnown={toggleKnown}
+            isDarkMode={isDarkMode}
+          />
 
-      <NavButtons onPrev={prevWord} onNext={nextWord} />
+          <NavButtons onPrev={prevWord} onNext={nextWord} />
 
-      <Text style={styles.position}>{`${index + 1} / ${deck.length}`}</Text>
+          <Text style={styles.position}>{`${index + 1} / ${deck.length}`}</Text>
+        </>
+      ) : (
+        <Text style={styles.allKnown}>Kaikki tämän pakan sanat on osattu!</Text>
+      )}
 
-      <TouchableOpacity onPress={toggleShuffle} style={styles.shuffleButton}>
-        <Text style={styles.shuffleText}>
-          {shuffledDeck === null ? 'Sekoita' : 'Järjestä'}
-        </Text>
-      </TouchableOpacity>
+      <View style={styles.options}>
+        {currentWord && (
+          <TouchableOpacity onPress={toggleShuffle} style={styles.optionButton}>
+            <Text style={styles.optionText}>
+              {shuffledDeck === null ? 'Sekoita' : 'Järjestä'}
+            </Text>
+          </TouchableOpacity>
+        )}
+        <TouchableOpacity
+          onPress={toggleOnlyUnknown}
+          style={styles.optionButton}>
+          <Text style={styles.optionText}>
+            {hiddenKnown === null ? 'Vain osaamattomat' : 'Näytä myös osatut'}
+          </Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -164,11 +222,21 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#888',
   },
-  shuffleButton: {
+  allKnown: {
+    fontSize: 18,
+    color: '#2E9E5B',
+    textAlign: 'center',
+    marginVertical: 40,
+  },
+  options: {
+    flexDirection: 'row',
+    gap: 16,
     marginTop: 16,
+  },
+  optionButton: {
     padding: 8,
   },
-  shuffleText: {
+  optionText: {
     fontSize: 16,
     color: '#4A90E2',
   },

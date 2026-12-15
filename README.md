@@ -17,6 +17,7 @@ Implemented:
 - Remembers the category and card between launches (AsyncStorage)
 - Button to mark a word as known, saved between launches
 - Shuffle button for the current category (the order is not saved)
+- "Only unknown words" mode, with a message when every word is known
 - Follows the system light or dark mode
 
 Not implemented:
