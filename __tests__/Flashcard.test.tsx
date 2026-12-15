@@ -10,12 +10,17 @@ import type {Card} from '../src/types';
 
 const card: Card = {fi: 'koira', en: 'dog', category: 'animals'};
 
-function renderFlashcard(showTranslation: boolean, isKnown = false) {
+function renderFlashcard(
+  showTranslation: boolean,
+  isKnown = false,
+  reversed = false,
+) {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
   ReactTestRenderer.act(() => {
     renderer = ReactTestRenderer.create(
       <Flashcard
         card={card}
+        reversed={reversed}
         showTranslation={showTranslation}
         onToggleTranslation={() => {}}
         isKnown={isKnown}
@@ -45,4 +50,11 @@ test('offers to mark an unknown word as known', () => {
 
 test('shows a known word as known', () => {
   expect(renderFlashcard(false, true)).toContain('✓ Osattu');
+});
+
+test('reversed shows the English word first', () => {
+  const hidden = renderFlashcard(false, false, true);
+  expect(hidden).toContain('dog');
+  expect(hidden).not.toContain('koira');
+  expect(renderFlashcard(true, false, true)).toContain('koira');
 });

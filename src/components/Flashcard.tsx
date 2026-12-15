@@ -4,6 +4,8 @@ import type {Card} from '../types';
 
 interface FlashcardProps {
   card: Card;
+  /** Show the English word first and the Finnish word as the answer. */
+  reversed?: boolean;
   showTranslation: boolean;
   onToggleTranslation: () => void;
   isKnown: boolean;
@@ -13,22 +15,26 @@ interface FlashcardProps {
 
 function Flashcard({
   card,
+  reversed = false,
   showTranslation,
   onToggleTranslation,
   isKnown,
   onToggleKnown,
   isDarkMode,
 }: FlashcardProps): React.JSX.Element {
+  const front = reversed ? card.en : card.fi;
+  const back = reversed ? card.fi : card.en;
+
   return (
     <View style={styles.container}>
       <Text style={[styles.word, {color: isDarkMode ? '#fff' : '#000'}]}>
-        {card.fi}
+        {front}
       </Text>
 
       {showTranslation && (
         <Text
           style={[styles.translation, {color: isDarkMode ? '#aaa' : '#555'}]}>
-          {card.en}
+          {back}
         </Text>
       )}
 

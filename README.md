@@ -10,7 +10,8 @@ Runs on iOS and Android. One screen, 52 words.
 Implemented:
 
 - One card at a time, showing the Finnish word
-- Button to show and hide the English translation
+- Button to show and hide the translation
+- Direction switch: Finnish → English or English → Finnish
 - Arrow buttons for navigating the deck, wrapping around at the ends
 - Category picker (food and drink, animals, nature, home, colours, or all)
 - Position in the deck under the arrows, e.g. "3 / 11"

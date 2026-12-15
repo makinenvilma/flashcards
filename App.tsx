@@ -36,6 +36,7 @@ function App(): React.JSX.Element {
   const [category, setCategory] = useState<CategoryId | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [known, setKnown] = useState<string[]>([]);
+  const [reversed, setReversed] = useState(false);
 
   // A shuffled copy of the category's words, or null for the normal order.
   const [shuffledDeck, setShuffledDeck] = useState<Card[] | null>(null);
@@ -176,6 +177,7 @@ function App(): React.JSX.Element {
         <>
           <Flashcard
             card={currentWord}
+            reversed={reversed}
             showTranslation={showTranslation}
             onToggleTranslation={() => setShowTranslation(!showTranslation)}
             isKnown={known.includes(currentWord.fi)}
@@ -192,6 +194,16 @@ function App(): React.JSX.Element {
       )}
 
       <View style={styles.options}>
+        <TouchableOpacity
+          onPress={() => {
+            setReversed(!reversed);
+            setShowTranslation(false);
+          }}
+          style={styles.optionButton}>
+          <Text style={styles.optionText}>
+            {reversed ? 'Englanti → suomi' : 'Suomi → englanti'}
+          </Text>
+        </TouchableOpacity>
         {currentWord && (
           <TouchableOpacity onPress={toggleShuffle} style={styles.optionButton}>
             <Text style={styles.optionText}>
@@ -236,6 +248,8 @@ const styles = StyleSheet.create({
   },
   options: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     gap: 16,
     marginTop: 16,
   },

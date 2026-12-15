@@ -230,6 +230,27 @@ describe('known words', () => {
   });
 });
 
+describe('direction', () => {
+  test('switching direction shows the English word first', async () => {
+    const {texts, press} = await renderApp();
+    press('Suomi → englanti');
+    expect(texts()).toContain(words[0].en);
+    expect(texts()).not.toContain(words[0].fi);
+    press('Näytä käännös');
+    expect(texts()).toContain(words[0].fi);
+  });
+
+  test('switching direction hides the answer', async () => {
+    const {texts, press} = await renderApp();
+    press('Näytä käännös');
+    press('Suomi → englanti');
+    expect(texts()).not.toContain(words[0].fi);
+    press('Englanti → suomi');
+    expect(texts()).toContain(words[0].fi);
+    expect(texts()).not.toContain(words[0].en);
+  });
+});
+
 describe('progress', () => {
   test('counts the known words in the whole deck', async () => {
     const {texts, press} = await renderApp();
