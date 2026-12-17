@@ -8,6 +8,7 @@ import ReactTestRenderer from 'react-test-renderer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import App from '../App';
 import {words} from '../src/data/words';
+import {FLIP_DURATION} from '../src/components/Flashcard';
 
 beforeEach(async () => {
   await AsyncStorage.clear();
@@ -37,13 +38,32 @@ async function renderApp() {
     });
   };
 
+  // Taps the card, which turns it over to show or hide the translation.
+  const flip = () => {
+    const card = root.findAll(
+      node =>
+        node.props.testID === 'flashcard' &&
+        typeof node.props.onPress === 'function',
+    )[0];
+    ReactTestRenderer.act(() => {
+      card.props.onPress();
+    });
+  };
+
+  // Lets the flip animation finish.
+  const finishFlip = async () => {
+    await ReactTestRenderer.act(async () => {
+      await new Promise(resolve => setTimeout(resolve, FLIP_DURATION + 200));
+    });
+  };
+
   const unmount = () => {
     ReactTestRenderer.act(() => {
       renderer.unmount();
     });
   };
 
-  return {texts, press, unmount};
+  return {texts, press, flip, finishFlip, unmount};
 }
 
 test('renders correctly', async () => {
@@ -56,16 +76,15 @@ test('starts on the first word with the translation hidden', async () => {
   expect(texts()).not.toContain('apple');
 });
 
-test('toggles the translation on and off', async () => {
-  const {texts, press} = await renderApp();
+test('tapping the card turns it over and back', async () => {
+  const {texts, flip, finishFlip} = await renderApp();
 
-  press('Näytä käännös');
+  flip();
   expect(texts()).toContain('apple');
-  expect(texts()).toContain('Piilota käännös');
 
-  press('Piilota käännös');
+  flip();
+  await finishFlip();
   expect(texts()).not.toContain('apple');
-  expect(texts()).toContain('Näytä käännös');
 });
 
 describe('navigation', () => {
@@ -90,11 +109,10 @@ describe('navigation', () => {
   });
 
   test('moving to another word hides the translation', async () => {
-    const {texts, press} = await renderApp();
-    press('Näytä käännös');
+    const {texts, press, flip} = await renderApp();
+    flip();
     press('→');
     expect(texts()).not.toContain(words[1].en);
-    expect(texts()).toContain('Näytä käännös');
   });
 });
 
@@ -117,10 +135,10 @@ describe('categories', () => {
   });
 
   test('changing category resets the position and hides the translation', async () => {
-    const {texts, press} = await renderApp();
+    const {texts, press, flip} = await renderApp();
     press('→');
     press('→');
-    press('Näytä käännös');
+    flip();
     press('Värit');
     const colours = words.filter(word => word.category === 'colours');
     expect(texts()).toContain(colours[0].fi);
@@ -232,17 +250,17 @@ describe('known words', () => {
 
 describe('direction', () => {
   test('switching direction shows the English word first', async () => {
-    const {texts, press} = await renderApp();
+    const {texts, press, flip} = await renderApp();
     press('Suomi → englanti');
     expect(texts()).toContain(words[0].en);
     expect(texts()).not.toContain(words[0].fi);
-    press('Näytä käännös');
+    flip();
     expect(texts()).toContain(words[0].fi);
   });
 
   test('switching direction hides the answer', async () => {
-    const {texts, press} = await renderApp();
-    press('Näytä käännös');
+    const {texts, press, flip} = await renderApp();
+    flip();
     press('Suomi → englanti');
     expect(texts()).not.toContain(words[0].fi);
     press('Englanti → suomi');

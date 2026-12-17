@@ -1,6 +1,17 @@
-import React from 'react';
-import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
+import React, {useEffect, useRef, useState} from 'react';
+import {
+  Animated,
+  Easing,
+  Pressable,
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+} from 'react-native';
 import type {Card} from '../types';
+
+/** How long one flip of the card takes, in milliseconds. */
+export const FLIP_DURATION = 400;
 
 interface FlashcardProps {
   card: Card;
@@ -25,28 +36,103 @@ function Flashcard({
   const front = reversed ? card.en : card.fi;
   const back = reversed ? card.fi : card.en;
 
+  // 0 shows the front, 1 the back.
+  const flip = useRef(new Animated.Value(showTranslation ? 1 : 0)).current;
+
+  // The answer stays in the tree while the card turns back over, so the back
+  // is not blank during the animation. Otherwise only when it is shown.
+  const [backMounted, setBackMounted] = useState(showTranslation);
+
+  const shownFront = useRef(front);
+
+  useEffect(() => {
+    if (shownFront.current !== front) {
+      // A new card: show its front at once, without turning the old one over.
+      shownFront.current = front;
+      flip.stopAnimation();
+      flip.setValue(showTranslation ? 1 : 0);
+      setBackMounted(showTranslation);
+      return;
+    }
+
+    if (showTranslation) {
+      setBackMounted(true);
+    }
+    const animation = Animated.timing(flip, {
+      toValue: showTranslation ? 1 : 0,
+      duration: FLIP_DURATION,
+      easing: Easing.inOut(Easing.ease),
+      useNativeDriver: true,
+    });
+    animation.start(({finished}) => {
+      if (finished && !showTranslation) {
+        setBackMounted(false);
+      }
+    });
+    return () => animation.stop();
+  }, [flip, front, showTranslation]);
+
+  const frontRotation = flip.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '180deg'],
+  });
+  const backRotation = flip.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['180deg', '360deg'],
+  });
+
+  const faceStyle = [
+    styles.face,
+    isDarkMode ? styles.faceDark : styles.faceLight,
+  ];
+
   return (
     <View style={styles.container}>
-      <Text
-        style={[styles.word, isDarkMode ? styles.wordDark : styles.wordLight]}>
-        {front}
-      </Text>
-
-      {showTranslation && (
-        <Text
+      <Pressable
+        testID="flashcard"
+        onPress={onToggleTranslation}
+        accessibilityRole="button"
+        accessibilityLabel={showTranslation ? `${front}, ${back}` : front}
+        accessibilityHint={
+          showTranslation ? 'Piilota käännös' : 'Näytä käännös'
+        }
+        accessibilityState={{expanded: showTranslation}}
+        style={styles.card}>
+        <Animated.View
           style={[
-            styles.translation,
-            isDarkMode ? styles.translationDark : styles.translationLight,
+            faceStyle,
+            {transform: [{perspective: 1000}, {rotateY: frontRotation}]},
           ]}>
-          {back}
-        </Text>
-      )}
+          <Text
+            style={[
+              styles.word,
+              isDarkMode ? styles.wordDark : styles.wordLight,
+            ]}>
+            {front}
+          </Text>
+        </Animated.View>
 
-      <TouchableOpacity onPress={onToggleTranslation} style={styles.button}>
-        <Text style={styles.buttonText}>
-          {showTranslation ? 'Piilota käännös' : 'Näytä käännös'}
-        </Text>
-      </TouchableOpacity>
+        <Animated.View
+          style={[
+            faceStyle,
+            styles.back,
+            {transform: [{perspective: 1000}, {rotateY: backRotation}]},
+          ]}>
+          {backMounted && (
+            <Text
+              style={[
+                styles.translation,
+                isDarkMode ? styles.translationDark : styles.translationLight,
+              ]}>
+              {back}
+            </Text>
+          )}
+        </Animated.View>
+      </Pressable>
+
+      <Text style={styles.hint}>
+        {showTranslation ? 'Napauta kääntääksesi takaisin' : 'Napauta korttia'}
+      </Text>
 
       <TouchableOpacity
         onPress={onToggleKnown}
@@ -65,9 +151,34 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
   },
+  card: {
+    width: 280,
+    height: 180,
+    marginBottom: 12,
+  },
+  face: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 20,
+    padding: 16,
+    backfaceVisibility: 'hidden',
+    borderWidth: 1,
+  },
+  faceLight: {
+    backgroundColor: '#fff',
+    borderColor: '#E2E2E2',
+  },
+  faceDark: {
+    backgroundColor: '#111',
+    borderColor: '#333',
+  },
+  back: {
+    borderColor: '#4A90E2',
+  },
   word: {
     fontSize: 40,
-    marginBottom: 20,
+    textAlign: 'center',
   },
   wordLight: {
     color: '#000',
@@ -76,25 +187,19 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   translation: {
-    fontSize: 30,
-    marginBottom: 20,
+    fontSize: 36,
+    textAlign: 'center',
   },
   translationLight: {
-    color: '#555',
+    color: '#4A90E2',
   },
   translationDark: {
-    color: '#aaa',
+    color: '#7FB2F0',
   },
-  button: {
-    backgroundColor: '#4A90E2',
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 25,
-    marginBottom: 12,
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 16,
+  hint: {
+    fontSize: 14,
+    color: '#888',
+    marginBottom: 16,
   },
   knownButton: {
     borderWidth: 1,
